@@ -1,0 +1,134 @@
+NCM Audio Restorer 使用说明
+==========================
+
+本工具用于将网易云音乐 .ncm 文件还原为普通音频文件。
+
+注意：.ncm 只是加密容器，里面的真实音频格式不一定是 mp3。
+程序会尽量根据文件元数据自动输出为 .mp3、.flac、.ogg 等真实格式。
+
+
+一、支持系统
+-----------
+
+当前项目正式支持 Windows。
+
+仓库中的 ncm_decrypt.exe 是 Windows 可执行文件，只能在 Windows 上直接运行。
+源码中虽然保留了非 Windows 平台的入口逻辑，但 Linux / macOS 尚未完整测试，因此不建议把它视为已正式支持。
+
+
+二、直接使用 exe 转换
+-------------------
+
+方式 1：拖拽转换
+
+1. 找到需要转换的 .ncm 文件。
+2. 将一个或多个 .ncm 文件拖到 ncm_decrypt.exe 上。
+3. 等待程序处理完成。
+4. 转换后的音频文件会生成在原 .ncm 文件所在目录。
+
+示例：
+
+原文件：
+  D:\Music\song.ncm
+
+输出文件可能是：
+  D:\Music\song.mp3
+
+也可能是：
+  D:\Music\song.flac
+
+
+方式 2：PowerShell 命令行转换单个文件
+
+如果 ncm_decrypt.exe 和 .ncm 文件都在当前目录，执行：
+
+  .\ncm_decrypt.exe "song.ncm"
+
+如果要转换其他目录中的文件，执行：
+
+  .\ncm_decrypt.exe "D:\Music\song.ncm"
+
+说明：在 PowerShell 中，运行当前目录下的 exe 需要加 .\ 前缀。
+直接输入 ncm_decrypt.exe 可能会提示“无法将 ncm_decrypt.exe 识别为 cmdlet、函数、脚本文件或可运行程序的名称”。
+
+
+方式 3：PowerShell 命令行批量转换多个文件
+
+  .\ncm_decrypt.exe "song1.ncm" "song2.ncm" "song3.ncm"
+
+程序会按顺序处理每个文件。
+
+
+方式 4：CMD 命令行转换
+
+如果你使用的是 Windows CMD，并且 exe 在当前目录，可以执行：
+
+  ncm_decrypt.exe "song.ncm"
+
+也可以写成：
+
+  .\ncm_decrypt.exe "song.ncm"
+
+
+三、从源码编译
+-------------
+
+如果你想自己编译 ncm_decrypt.cpp，需要先安装 C++ 编译环境。
+
+Windows 推荐安装 MinGW-w64，并确保 g++ 命令可在终端中使用。
+
+在项目目录中执行：
+
+  g++ ncm_decrypt.cpp -o ncm_decrypt.exe -lshell32
+
+编译成功后会生成：
+
+  ncm_decrypt.exe
+
+
+四、输出规则
+-----------
+
+1. 输出文件会生成在原 .ncm 文件同一目录。
+2. 输出文件名会沿用原文件名，只替换扩展名。
+3. 程序会优先读取元数据中的真实音频格式。
+4. 如果无法识别格式，默认输出为 .mp3。
+5. 如果同名输出文件已经存在，会被直接覆盖。
+6. 原始 .ncm 文件不会被修改。
+
+
+五、常见问题
+-----------
+
+Q：为什么输出文件不是 mp3？
+A：因为 .ncm 里面的真实音频可能是 FLAC、OGG 或其他格式。程序会尽量输出真实格式。
+
+Q：可以一次转换很多文件吗？
+A：可以。可以一次拖拽多个 .ncm 文件，也可以在命令行中传入多个文件路径。
+
+Q：运行 exe 需要安装其他依赖吗？
+A：不需要。Windows 下直接运行 ncm_decrypt.exe 即可。
+
+Q：为什么 PowerShell 里输入 ncm_decrypt.exe 会报错？
+A：PowerShell 默认不会直接从当前目录查找命令。请改用：
+
+   .\ncm_decrypt.exe "song.ncm"
+
+Q：为什么没有生成输出文件？
+A：请检查：
+   1. .ncm 文件是否存在且路径正确。
+   2. 当前目录是否有写入权限。
+   3. 文件是否确实是有效的 .ncm 文件。
+   4. 文件名或路径中是否包含特殊字符导致终端解析失败。
+
+Q：路径中有空格怎么办？
+A：请用英文双引号包住路径，例如：
+
+   .\ncm_decrypt.exe "D:\My Music\song.ncm"
+
+
+六、使用提醒
+-----------
+
+本工具仅用于学习、研究和个人合法使用。
+请确保你拥有相关音频文件的合法使用权，不要将本工具用于侵犯版权或违反平台规则的用途。
